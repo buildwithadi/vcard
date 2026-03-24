@@ -1,14 +1,13 @@
 import qrcode
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
 import os
-
 
 # ─────────────────────────────────────────────
 #   FILL IN YOUR DETAILS HERE
 # ─────────────────────────────────────────────
 
 CONTACT = {
-    "first_name":   "Aakash",
+    "first_name":   "Aditya",
     "last_name":    "Chauhan",
     "organization": "Grid Sphere",
     "designation":  "CEO and Co-Founder",
@@ -19,13 +18,12 @@ CONTACT = {
     "note":         "Let's connect!",
 }
 
-OUTPUT_FILE = "contact_qr.png"   # Output filename
-QR_BOX_SIZE = 5                  # Pixel density of each QR module (keep as is)
-QR_BORDER   = 4                  # White border around QR (min recommended: 4)
-QR_SIZE     = 200                # ✅ Final QR width in pixels (change this to resize)
+# We will define the filename dynamically in main()
+QR_BOX_SIZE = 5 
+QR_BORDER   = 4 
+QR_SIZE     = 200 
 
 # ─────────────────────────────────────────────
-
 
 def build_vcard(c: dict) -> str:
     lines = [
@@ -45,11 +43,10 @@ def build_vcard(c: dict) -> str:
     lines.append("END:VCARD")
     return "\r\n".join(lines)
 
-
 def generate_qr(vcard_string: str, output_path: str):
     qr = qrcode.QRCode(
         version=None,
-        error_correction=qrcode.constants.ERROR_CORRECT_L,  # ✅ L = least redundancy = fewer cells = smaller QR pattern
+        error_correction=qrcode.constants.ERROR_CORRECT_L,
         box_size=QR_BOX_SIZE,
         border=QR_BORDER,
     )
@@ -61,31 +58,25 @@ def generate_qr(vcard_string: str, output_path: str):
         back_color="#ffffff"
     ).convert("RGB")
 
-    # ✅ Resize QR to desired output size (keeps aspect ratio — QR is always square)
     qr_image = qr_image.resize((QR_SIZE, QR_SIZE), Image.NEAREST)
 
     qr_w, qr_h = qr_image.size
     final_image = Image.new("RGB", (qr_w, qr_h), "#ffffff")
     final_image.paste(qr_image, (0, 0))
     final_image.save(output_path)
+    
     print(f"\n✅ QR Code saved as: {os.path.abspath(output_path)}")
     print(f"   Size: {final_image.size[0]}x{final_image.size[1]} px")
-    print(f"\n📱 How to use:")
-    print(f"   1. Print this QR code on your visiting card")
-    print(f"   2. Anyone who scans it will be prompted to save your contact")
-    print(f"   3. Works on iPhone & Android — no app needed!\n")
-
 
 def main():
-    print("🔨 Building vCard...")
+    # Dynamic filename generation
+    file_name = f"{CONTACT['first_name']}_{CONTACT['last_name']}_qr.png"
+    
+    print(f"🔨 Building vCard for {CONTACT['first_name']}...")
     vcard = build_vcard(CONTACT)
-    print("📦 vCard Preview:")
-    print("─" * 40)
-    print(vcard)
-    print("─" * 40)
+    
     print("\n🎨 Generating QR Code...")
-    generate_qr(vcard, OUTPUT_FILE)
-
+    generate_qr(vcard, file_name)
 
 if __name__ == "__main__":
     main()
